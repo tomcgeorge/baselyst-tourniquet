@@ -1,8 +1,9 @@
 # Runbooks
 
 Runbook-as-code: Markdown for humans, typed YAML frontmatter for machines. The schema is in
-[`src/tourniquet/runbooks/schema.py`](../src/tourniquet/runbooks/schema.py) and the guide is
-[`docs/runbooks.md`](../docs/runbooks.md).
+[`src/tourniquet/runbooks/schema.py`](../src/tourniquet/runbooks/schema.py), and an annotated
+template is in the [`write-runbook` skill](../integrations/claude-code/skills/write-runbook/SKILL.md).
+Check yours with `tourniquet runbooks lint`.
 
 | Field | Purpose |
 |---|---|
