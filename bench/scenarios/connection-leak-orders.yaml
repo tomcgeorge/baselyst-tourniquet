@@ -1,0 +1,13 @@
+id: connection-leak-orders
+title: Orders errors caused by a connection leak in report-exporter
+tags: [resource, victim-vs-culprit, single-fault]
+split: dev
+alert:
+  title: Elevated 5xx on orders
+  service: orders
+  severity: sev2
+  symptoms: [error_rate_high, connection_errors]
+  labels: {metric: error_rate, threshold: "0.02", op: "<"}
+faults:
+  - {type: connection_leak, service: report-exporter, minutes_ago: 25, params: {victim: orders}}
+ground_truth: {root_cause_components: [report-exporter], category: resource_leak, fix_actions: [restart_deployment]}

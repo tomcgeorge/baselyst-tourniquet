@@ -1,0 +1,23 @@
+name: New scenario
+description: Propose a fault scenario for the bench
+labels: [scenario]
+body:
+  - type: textarea
+    id: fault
+    attributes:
+      label: The fault
+      description: What breaks, where, and how it shows up (symptoms, alert).
+    validations:
+      required: true
+  - type: textarea
+    id: truth
+    attributes:
+      label: Ground truth
+      description: The true root-cause component(s), the correct action(s), or "escalate".
+    validations:
+      required: true
+  - type: textarea
+    id: trap
+    attributes:
+      label: What makes it hard
+      description: Red herrings, upstream causes, injection, noisy telemetry…

@@ -1,0 +1,13 @@
+id: flag-misfire-search
+title: Search errors after a feature flag was switched on
+tags: [config, flag, single-fault]
+split: dev
+alert:
+  title: Search returning 5xx
+  service: search
+  severity: sev2
+  symptoms: [error_rate_high, 5xx_spike]
+  labels: {metric: error_rate, threshold: "0.02", op: "<"}
+faults:
+  - {type: flag_misfire, service: search, minutes_ago: 9, params: {flag: new_ranker}}
+ground_truth: {root_cause_components: [search], category: config, fix_actions: [toggle_feature_flag]}

@@ -1,0 +1,90 @@
+[project]
+name = "baselyst-tourniquet"
+version = "0.1.0"
+description = "Closed-loop AI SRE framework: investigate → propose → authorize → act → verify → learn. Don't trust the agent, verify the system."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+requires-python = ">=3.11"
+authors = [{ name = "Baselyst Ltd" }]
+keywords = [
+  "sre", "aiops", "incident-response", "ai-agent", "llm", "runbook",
+  "self-healing", "kubernetes", "observability", "mcp", "claude", "evals",
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Intended Audience :: System Administrators",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: System :: Monitoring",
+  "Topic :: System :: Systems Administration",
+]
+# Core stays tiny so `tourniquet demo` runs anywhere with no cloud, cluster or API key.
+dependencies = [
+  "pydantic>=2.7",
+  "pyyaml>=6.0",
+  "typer>=0.12",
+  "rich>=13.7",
+  "httpx>=0.27",
+]
+
+[project.optional-dependencies]
+claude = ["anthropic>=0.80"]
+aws = ["boto3>=1.34", "anthropic[bedrock]>=0.80"]
+azure = ["azure-identity>=1.17", "azure-monitor-query>=1.4"]
+kubernetes = ["kubernetes>=30.1"]
+slack = ["slack-sdk>=3.31"]
+mcp = ["mcp>=1.10"]
+server = ["fastapi>=0.115", "uvicorn>=0.30"]
+otel = ["opentelemetry-api>=1.27", "opentelemetry-sdk>=1.27", "opentelemetry-exporter-otlp>=1.27"]
+all = [
+  "baselyst-tourniquet[claude,aws,azure,kubernetes,slack,mcp,server,otel]",
+]
+
+[project.scripts]
+tourniquet = "tourniquet.cli:app"
+tq = "tourniquet.cli:app"
+
+# Third-party plugins register entry points in the groups "tourniquet.tools" and
+# "tourniquet.actions" (see docs/extending.md).
+
+[project.urls]
+Homepage = "https://github.com/tomcgeorge/baselyst-tourniquet"
+Documentation = "https://github.com/tomcgeorge/baselyst-tourniquet/tree/main/docs"
+Issues = "https://github.com/tomcgeorge/baselyst-tourniquet/issues"
+
+[dependency-groups]
+dev = ["pytest>=8.2", "ruff>=0.6", "mypy>=1.11", "types-PyYAML"]
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/tourniquet"]
+
+# Ship the repo-root runbooks/policies/scenarios inside the wheel so `tourniquet init`
+# and `tourniquet bench` work after `pip install` (single source of truth at repo root).
+[tool.hatch.build.targets.wheel.force-include]
+"runbooks" = "tourniquet/_bundled/runbooks"
+"policies" = "tourniquet/_bundled/policies"
+"bench/scenarios" = "tourniquet/_bundled/scenarios"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.mypy]
+python_version = "3.11"
+ignore_missing_imports = true

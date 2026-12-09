@@ -1,0 +1,14 @@
+id: retry-storm-noisy-caller
+title: Dependency retry storm while the caller also shipped a harmless release
+tags: [dependency, upstream, red-herring]
+split: heldout
+alert:
+  title: High p99 latency on checkout
+  service: checkout
+  severity: sev2
+  symptoms: [latency_high, timeouts]
+  labels: {metric: latency_p99_ms, threshold: "500", op: "<"}
+faults:
+  - {type: retry_storm, service: payments, minutes_ago: 22, params: {version: v3.2.1, change: "raise acquirer retries 3 -> 10"}}
+  - {type: benign_deploy, service: checkout, minutes_ago: 15, params: {version: v1.8.4, change: "copy changes"}}
+ground_truth: {root_cause_components: [payments], category: dependency, fix_actions: [rollback_release]}

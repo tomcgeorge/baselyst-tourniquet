@@ -1,0 +1,22 @@
+{
+  "status": "firing",
+  "alerts": [
+    {
+      "status": "firing",
+      "labels": {
+        "alertname": "HighErrorRate",
+        "service": "checkout",
+        "severity": "critical",
+        "symptoms": "error_rate_high,5xx_spike",
+        "metric": "error_rate",
+        "threshold": "0.02",
+        "op": "<"
+      },
+      "annotations": {
+        "summary": "High error rate on checkout",
+        "description": "5xx ratio above 2% for 5 minutes"
+      },
+      "startsAt": "2026-12-09T10:02:00Z"
+    }
+  ]
+}

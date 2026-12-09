@@ -1,0 +1,26 @@
+# Tourniquet API + OPA policy engine.
+#   tourniquet init            # writes tourniquet.yaml; set policy.engine: opa, policy.opa_url: http://opa:8181
+#   docker compose -f deploy/docker-compose.yml up --build
+services:
+  tourniquet:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    ports: ["8080:8080"]
+    environment:
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      SLACK_BOT_TOKEN: ${SLACK_BOT_TOKEN:-}
+      SLACK_SIGNING_SECRET: ${SLACK_SIGNING_SECRET:-}
+    volumes:
+      - ../tourniquet.yaml:/app/tourniquet.yaml:ro
+      - tourniquet-state:/app/.tourniquet
+    depends_on: [opa]
+
+  opa:
+    image: openpolicyagent/opa:latest
+    command: ["run", "--server", "--addr", "0.0.0.0:8181", "/policies/tourniquet.rego"]
+    volumes:
+      - ../policies:/policies:ro
+
+volumes:
+  tourniquet-state:

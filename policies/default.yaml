@@ -1,0 +1,43 @@
+# Baselyst Tourniquet default policy.
+#
+# The policy engine (not the LLM) decides whether an action runs. Evaluation order:
+#   kill switch → deny rules → parameter bounds → blast radius → strictest matching rule
+#   → autonomy cap = min(max_autonomy, environment cap, earned trust)
+# Autonomy levels: 0 observe · 1 suggest · 2 approve · 3 auto
+#
+# Keep this file out of the agent's write path (separate repo / read-only mount / OPA bundle).
+
+version: 1
+kill_switch: false            # flip to true to stop all autonomous actions instantly
+max_autonomy: 3
+default_decision: require_approval
+max_blast_radius: 10          # units (pods/services) a single change may touch before a human is required
+
+environments:
+  production: {max_autonomy: 2}   # humans approve every prod change until you deliberately raise this
+  staging: {max_autonomy: 3}
+  dev: {max_autonomy: 3}
+
+rules:
+  - match: {action: "rollback_release"}
+    decision: allow
+  - match: {action: "scale_deployment"}
+    decision: allow
+    bounds:
+      replicas: {min: 1, max: 50}
+      factor: {min: 0.5, max: 4}
+  - match: {action: "toggle_feature_flag"}
+    decision: allow
+  - match: {action: "restart_deployment"}
+    decision: allow
+  - match: {action: "aws_ecs_*"}
+    decision: require_approval
+  - match: {action: "delete_*"}
+    decision: deny
+    reason: Destructive actions are never automated.
+  - match: {service: "*-db"}
+    decision: require_approval
+    reason: Stateful stores always need a human.
+  - match: {severity: "sev1"}
+    decision: require_approval
+    reason: SEV1 changes always get a human in the loop.

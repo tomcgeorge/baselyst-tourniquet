@@ -1,0 +1,13 @@
+id: retry-storm-payments
+title: Checkout latency caused by a retry storm in payments
+tags: [dependency, upstream, single-fault]
+split: dev
+alert:
+  title: High p99 latency on checkout
+  service: checkout
+  severity: sev2
+  symptoms: [latency_high, timeouts]
+  labels: {metric: latency_p99_ms, threshold: "500", op: "<"}
+faults:
+  - {type: retry_storm, service: payments, minutes_ago: 18, params: {version: v3.2.0, change: "raise acquirer retries 3 -> 10"}}
+ground_truth: {root_cause_components: [payments], category: dependency, fix_actions: [rollback_release]}

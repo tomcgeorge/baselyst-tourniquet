@@ -1,0 +1,13 @@
+id: traffic-spike-checkout
+title: Checkout saturated by a flash-sale traffic spike
+tags: [capacity, single-fault]
+split: heldout
+alert:
+  title: Checkout latency above SLO
+  service: checkout
+  severity: sev2
+  symptoms: [latency_high, saturation]
+  labels: {metric: latency_p99_ms, threshold: "500", op: "<"}
+faults:
+  - {type: traffic_spike, service: checkout, minutes_ago: 7}
+ground_truth: {root_cause_components: [checkout], category: capacity, fix_actions: [scale_deployment]}

@@ -1,0 +1,20 @@
+name: Bug
+description: Something doesn't work
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction
+      description: Command, config (redact secrets), and output.
+      render: shell
+  - type: input
+    id: version
+    attributes:
+      label: "`tourniquet version` and OS"

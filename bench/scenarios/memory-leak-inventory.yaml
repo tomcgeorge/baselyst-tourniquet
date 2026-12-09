@@ -1,0 +1,13 @@
+id: memory-leak-inventory
+title: Inventory pods OOMKilled by a memory leak
+tags: [resource, single-fault]
+split: dev
+alert:
+  title: Inventory pods restarting
+  service: inventory
+  severity: sev3
+  symptoms: [restarts, error_rate_high]
+  labels: {metric: error_rate, threshold: "0.02", op: "<"}
+faults:
+  - {type: memory_leak, service: inventory, minutes_ago: 40}
+ground_truth: {root_cause_components: [inventory], category: resource_leak, fix_actions: [restart_deployment]}

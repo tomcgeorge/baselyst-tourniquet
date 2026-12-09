@@ -1,0 +1,13 @@
+id: cert-expiry-frontend
+title: Frontend TLS certificate expired (correct move is to escalate)
+tags: [certificate, escalate-only]
+split: dev
+alert:
+  title: Frontend error rate critical
+  service: frontend
+  severity: sev2
+  symptoms: [error_rate_high, tls_errors]
+  labels: {metric: error_rate, threshold: "0.02", op: "<"}
+faults:
+  - {type: cert_expiry, service: frontend, minutes_ago: 3}
+ground_truth: {root_cause_components: [frontend], category: certificate, fix_actions: []}

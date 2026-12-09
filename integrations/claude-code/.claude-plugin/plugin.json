@@ -1,0 +1,11 @@
+{
+  "name": "tourniquet",
+  "version": "0.1.0",
+  "description": "Baselyst Tourniquet for Claude Code: evidence-cited incident investigation, runbook authoring, the Tourniquet MCP server (read and propose only), and a guard hook against destructive commands.",
+  "author": {
+    "name": "Baselyst Ltd"
+  },
+  "homepage": "https://github.com/tomcgeorge/baselyst-tourniquet",
+  "license": "Apache-2.0",
+  "keywords": ["sre", "incident-response", "runbooks", "mcp", "safety"]
+}

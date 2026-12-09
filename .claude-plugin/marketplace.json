@@ -1,0 +1,13 @@
+{
+  "name": "baselyst",
+  "owner": {
+    "name": "Baselyst Ltd"
+  },
+  "plugins": [
+    {
+      "name": "tourniquet",
+      "source": "./integrations/claude-code",
+      "description": "Verification-first incident response: investigate with cited evidence, propose policy-gated fixes, and block destructive shell commands during incidents."
+    }
+  ]
+}

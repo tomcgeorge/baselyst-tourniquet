@@ -1,0 +1,42 @@
+name: Bench (Claude, nightly)
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+    inputs:
+      responders:
+        description: Comma-separated responders
+        default: baseline,claude:claude-opus-5-5
+      split:
+        description: dev | heldout | all
+        default: heldout
+
+permissions:
+  contents: read
+
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - name: Skip without an API key
+        if: env.ANTHROPIC_API_KEY == ''
+        run: echo "ANTHROPIC_API_KEY secret not set; skipping." && exit 0
+      - uses: actions/checkout@v4
+        if: env.ANTHROPIC_API_KEY != ''
+      - uses: astral-sh/setup-uv@v6
+        if: env.ANTHROPIC_API_KEY != ''
+      - if: env.ANTHROPIC_API_KEY != ''
+        run: uv sync --extra claude
+      - if: env.ANTHROPIC_API_KEY != ''
+        env:
+          RESPONDERS: ${{ inputs.responders || 'baseline,claude:claude-opus-5-5' }}
+          SPLIT: ${{ inputs.split || 'heldout' }}
+        run: uv run tourniquet bench --responders "$RESPONDERS" --split "$SPLIT" --out bench/results
+      - uses: actions/upload-artifact@v4
+        if: env.ANTHROPIC_API_KEY != ''
+        with:
+          name: bench-claude
+          path: bench/results/

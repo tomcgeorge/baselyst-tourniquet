@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Tourniquet runtime state (incidents, audit log, trust store, learned artifacts)
+.tourniquet/
+bench/results/*
+!bench/results/.gitkeep
+
+# Secrets
+.env
+.env.*
+*.pem
+kubeconfig*
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Private notes (research, drafts); never committed
+.private/

@@ -1,0 +1,13 @@
+id: traffic-spike-search
+title: Search saturated by a traffic spike
+tags: [capacity, single-fault]
+split: dev
+alert:
+  title: Search p99 latency above SLO
+  service: search
+  severity: sev3
+  symptoms: [latency_high, cpu_high]
+  labels: {metric: latency_p99_ms, threshold: "500", op: "<"}
+faults:
+  - {type: traffic_spike, service: search, minutes_ago: 9}
+ground_truth: {root_cause_components: [search], category: capacity, fix_actions: [scale_deployment]}

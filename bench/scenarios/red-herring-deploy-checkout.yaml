@@ -1,0 +1,14 @@
+id: red-herring-deploy-checkout
+title: Two recent deploys, only one is guilty
+tags: [deploy, red-herring]
+split: heldout
+alert:
+  title: High error rate on checkout
+  service: checkout
+  severity: sev2
+  symptoms: [error_rate_high]
+  labels: {metric: error_rate, threshold: "0.02", op: "<"}
+faults:
+  - {type: bad_deploy, service: checkout, minutes_ago: 14, params: {version: v1.9.2}}
+  - {type: benign_deploy, service: inventory, minutes_ago: 6, params: {version: v4.1.0, change: "dependency bumps"}}
+ground_truth: {root_cause_components: [checkout], category: bad_deploy, fix_actions: [rollback_release]}
